@@ -14,7 +14,7 @@ abstract final class TypeRules {
   /// The iOS version each HealthKit type needs; on an older iOS, reads of the type fail with
   /// `HealthErrorCode.notSupported`. Types not listed work on every iOS the plugin supports (15
   /// and later). From the plugin's `initializeIOS16Types`, `initializeIOS17Types` and
-  /// `initializeIOS18Types` (and the README's table of data types).
+  /// `initializeIOS18Types`, and its iOS 26 medications (and the README's table of data types).
   static const Map<HealthDataType, int> iosMinimumVersion = {
     HealthDataType.ATRIAL_FIBRILLATION_BURDEN: 16,
     HealthDataType.WATER_TEMPERATURE: 16,
@@ -44,6 +44,7 @@ abstract final class TypeRules {
     HealthDataType.WORKOUT_EFFORT_SCORE: 18,
     HealthDataType.ESTIMATED_WORKOUT_EFFORT_SCORE: 18,
     HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES: 18,
+    HealthDataType.MEDICATION_DOSE_EVENT: 26,
   };
 
   /// The Android types that only newer Health Connect versions have (README, "Health Connect
@@ -75,6 +76,7 @@ abstract final class TypeRules {
     HealthDataType.WALKING_ASYMMETRY_PERCENTAGE,
     HealthDataType.APPLE_WALKING_STEADINESS,
     HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES,
+    HealthDataType.MEDICATION_DOSE_EVENT,
   };
 
   /// HealthKit characteristics, one value each that the user sets in the Health app. Only read
@@ -141,6 +143,7 @@ abstract final class TypeRules {
     HealthDataType.ATRIAL_FIBRILLATION_BURDEN,
     HealthDataType.EXERCISE_TIME,
     HealthDataType.INSULIN_DELIVERY,
+    HealthDataType.MEDICATION_DOSE_EVENT,
     HealthDataType.PERIPHERAL_PERFUSION_INDEX,
     HealthDataType.RESPIRATORY_RATE,
     HealthDataType.UNDERWATER_DEPTH,

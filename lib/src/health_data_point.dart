@@ -139,6 +139,7 @@ class HealthDataPoint {
       HealthDataType.SEXUAL_ACTIVITY => SexualActivityHealthValue.fromHealthDataPoint(dataPoint),
       HealthDataType.ACTIVITY_INTENSITY => ActivityIntensityHealthValue.fromHealthDataPoint(dataPoint),
       HealthDataType.SKIN_TEMPERATURE => SkinTemperatureHealthValue.fromHealthDataPoint(dataPoint),
+      HealthDataType.MEDICATION_DOSE_EVENT => MedicationDoseEventHealthValue.fromHealthDataPoint(dataPoint),
       _ => NumericHealthValue.fromHealthDataPoint(dataPoint),
     };
 

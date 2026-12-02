@@ -147,6 +147,13 @@ extension HealthPlugin {
             initializeIOS18Types()
         }
 
+        #if compiler(>=6.2)
+        // Medications need the iOS 26 SDK (Xcode 26) to build and iOS 26 to run.
+        if #available(iOS 26.0, *) {
+            dataTypesDict[HealthConstants.MEDICATION_DOSE_EVENT] = HKObjectType.medicationDoseEventType()
+        }
+        #endif
+
         // Concatenate heart events, headache and health data types (both may be empty)
         allDataTypes = Set(heartRateEventTypes + healthDataTypes)
         allDataTypes = allDataTypes.union(headacheType)

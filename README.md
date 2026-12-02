@@ -32,6 +32,7 @@ The plugin wraps HealthKit on iOS and Health Connect on Android behind a single 
 * **Workouts & routes**: write workouts (including swims with pool length, laps, and stroke styles) with `writeWorkoutData` / `writeWorkoutDataUUID`, and record GPS routes on iOS and Android with `startWorkoutRoute`, `insertWorkoutRouteData`, and `finishWorkoutRoute`
 * **Sleep & mindfulness sessions**: write multi-stage sleep sessions (`writeSleepSession`) and mindfulness sessions (`writeMindfulnessSession`) on both iOS and Android
 * **Incremental change tracking (Android)**: sync additions and deletions since a previous read using `getChangesToken` and `getChanges`
+* **Medications (iOS 26+)**: read the medications people track in the Health app and their doses with `requestMedicationsAuthorization`, `getMedications` and `HealthDataType.MEDICATION_DOSE_EVENT`, and sync dose changes with `getMedicationDosesChangesToken` and `getMedicationDosesChanges`
 * **Data cleanup & deletion**: clean up duplicate points with `removeDuplicates`, and delete records by time range (`delete`), UUID (`deleteByUUID`), or Android client record ID (`deleteByClientRecordId`)
 
 ## Supported platforms
@@ -334,7 +335,7 @@ if (status == HealthAuthorizationRequestStatus.shouldRequest) {
 
 It throws a `PlatformException` when HealthKit cannot determine the status, and returns `null` on Android, where `hasPermissions` tells whether the permissions were granted.
 
-HealthKit lets apps only read `ELECTROCARDIOGRAM`, `HIGH_HEART_RATE_EVENT`, `LOW_HEART_RATE_EVENT`, `IRREGULAR_HEART_RATE_EVENT`, `WALKING_HEART_RATE`, `ATRIAL_FIBRILLATION_BURDEN`, `APPLE_STAND_HOUR`, `APPLE_MOVE_TIME`, `APPLE_STAND_TIME`, `EXERCISE_TIME`, `SLEEP_WRIST_TEMPERATURE`, `WALKING_ASYMMETRY_PERCENTAGE`, `APPLE_WALKING_STEADINESS` and `APPLE_SLEEPING_BREATHING_DISTURBANCES`, and raises an exception that crashes the app when write access to one of them is requested. `requestAuthorization` and `getRequestStatusForAuthorization` therefore throw an `ArgumentError` for `WRITE` or `READ_WRITE` access to them, and so do `writeHealthData` and `writeHealthDataUUID` for them on iOS.
+HealthKit lets apps only read `ELECTROCARDIOGRAM`, `HIGH_HEART_RATE_EVENT`, `LOW_HEART_RATE_EVENT`, `IRREGULAR_HEART_RATE_EVENT`, `WALKING_HEART_RATE`, `ATRIAL_FIBRILLATION_BURDEN`, `APPLE_STAND_HOUR`, `APPLE_MOVE_TIME`, `APPLE_STAND_TIME`, `EXERCISE_TIME`, `SLEEP_WRIST_TEMPERATURE`, `WALKING_ASYMMETRY_PERCENTAGE`, `APPLE_WALKING_STEADINESS`, `APPLE_SLEEPING_BREATHING_DISTURBANCES` and `MEDICATION_DOSE_EVENT`, and raises an exception that crashes the app when write access to one of them is requested. `requestAuthorization` and `getRequestStatusForAuthorization` therefore throw an `ArgumentError` for `WRITE` or `READ_WRITE` access to them, and so do `writeHealthData` and `writeHealthDataUUID` for them on iOS. `MEDICATION_DOSE_EVENT` is also left out of read requests, as HealthKit grants access to it per medication (see [Medications](#medications-ios-26)); a request for it alone returns `false`.
 
 ### Reads without the read permission (iOS & Android)
 
@@ -364,9 +365,9 @@ Map<String, dynamic>? metadata;
 String? deviceModel;
 ```
 
-where a [`HealthValue`](https://pub.dev/documentation/health/latest/health/HealthValue-class.html) is a `NumericHealthValue` (most types), `AudiogramHealthValue` (`AUDIOGRAM`), `ElectrocardiogramHealthValue` (`ELECTROCARDIOGRAM`; its `voltageValues` are `ElectrocardiogramVoltageValue`s), `InsulinDeliveryHealthValue` (`INSULIN_DELIVERY`), `MenstruationFlowHealthValue` (`MENSTRUATION_FLOW`), `SexualActivityHealthValue` (`SEXUAL_ACTIVITY`), `NutritionHealthValue` (`NUTRITION`), `ActivityIntensityHealthValue` (`ACTIVITY_INTENSITY`), `SkinTemperatureHealthValue` (`SKIN_TEMPERATURE`), `WorkoutHealthValue` (`WORKOUT`; see [Writing workouts](#writing-workouts-ios--android) for its fields) or `WorkoutRouteHealthValue` (`WORKOUT_ROUTE`). `getHealthIntervalDataFromTypes` returns a `NumericHealthValue` for every type.
+where a [`HealthValue`](https://pub.dev/documentation/health/latest/health/HealthValue-class.html) is a `NumericHealthValue` (most types), `AudiogramHealthValue` (`AUDIOGRAM`), `ElectrocardiogramHealthValue` (`ELECTROCARDIOGRAM`; its `voltageValues` are `ElectrocardiogramVoltageValue`s), `InsulinDeliveryHealthValue` (`INSULIN_DELIVERY`), `MedicationDoseEventHealthValue` (`MEDICATION_DOSE_EVENT`), `MenstruationFlowHealthValue` (`MENSTRUATION_FLOW`), `SexualActivityHealthValue` (`SEXUAL_ACTIVITY`), `NutritionHealthValue` (`NUTRITION`), `ActivityIntensityHealthValue` (`ACTIVITY_INTENSITY`), `SkinTemperatureHealthValue` (`SKIN_TEMPERATURE`), `WorkoutHealthValue` (`WORKOUT`; see [Writing workouts](#writing-workouts-ios--android) for its fields) or `WorkoutRouteHealthValue` (`WORKOUT_ROUTE`). `getHealthIntervalDataFromTypes` returns a `NumericHealthValue` for every type.
 
-`metadata` is set for iOS quantity and category samples, such as steps, heart rate and sleep (their HealthKit metadata, an empty map if there is none), and for workout routes on both platforms (for example `route_point_count`); it is `null` for other data. `deviceModel` is the model of the device that recorded the data: on iOS HealthKit's `HKDevice.model`, such as `iPhone` or `Watch`, and on Android the `model` of Health Connect's `Device`, such as `Pixel Watch 2`. It is `null` when the app that wrote the data reported no device, or no model for it.
+`metadata` is set for iOS quantity and category samples, such as steps, heart rate and sleep, and for medication doses (their HealthKit metadata, an empty map if there is none), and for workout routes on both platforms (for example `route_point_count`); it is `null` for other data. `deviceModel` is the model of the device that recorded the data: on iOS HealthKit's `HKDevice.model`, such as `iPhone` or `Watch`, and on Android the `model` of Health Connect's `Device`, such as `Pixel Watch 2`. It is `null` when the app that wrote the data reported no device, or no model for it.
 
 A `HealthDataPoint` object can be serialized to and from JSON using the `toJson()` and `fromJson()` methods. JSON serialization uses camelCase field names, except for some fields of `NutritionHealthValue` and `SkinTemperatureHealthValue`, which keep snake_case keys (for example `meal_type`, `vitamin_a` and `temperature_delta`). Null values are not serialized. For example:
 
@@ -780,6 +781,35 @@ if (await health.isMindfulnessSessionAvailable()) {
 
 Reads return a session as a `MINDFULNESS` data point whose value is its minutes, without its type, title and notes. `writeHealthData` with `HealthDataType.MINDFULNESS` writes a session of type `UNKNOWN` without a title and notes. `getHealthIntervalDataFromTypes` returns the minutes of mindfulness sessions in each interval on both platforms (see [Reading data over intervals](#reading-data-over-intervals)).
 
+### Medications (iOS 26+)
+
+On iOS 26 and later, apps can read the medications people track in the Health app and the doses they log there, but not write them. Access is per medication: `requestMedicationsAuthorization` asks HealthKit to show a sheet where the person picks the medications the app may read, and `getMedications` returns the ones they shared. It returns `true` once HealthKit completed the request, also when the person cancelled it, and HealthKit may not show the sheet again for medications the person already decided on. The doses are `MEDICATION_DOSE_EVENT` data points with a `MedicationDoseEventHealthValue`: the medication id, how the dose was logged (`TAKEN`, `SKIPPED`, ...), whether it was scheduled, and the dose quantity in the medication's own unit (`doseUnit`, such as `count` for a tablet or `mL` for a liquid).
+
+```dart
+if (await health.isMedicationsAvailable()) {
+  await health.requestMedicationsAuthorization();
+  final medications = await health.getMedications();
+
+  // Make the token first, so that no dose logged during the read is missed.
+  var token = await health.getMedicationDosesChangesToken();
+  final doses = await health.getHealthDataFromTypes(
+    types: [HealthDataType.MEDICATION_DOSE_EVENT],
+    startTime: DateTime.now().subtract(const Duration(days: 30)),
+    endTime: DateTime.now(),
+  );
+
+  // Later: the doses added and deleted since then.
+  HealthChangesResponse changes;
+  do {
+    changes = await health.getMedicationDosesChanges(changesToken: token);
+    token = changes.nextChangesToken;
+    // apply changes.upsertedDataPoints and changes.deletedRecordIds
+  } while (changes.hasMore);
+}
+```
+
+A dose edited in the Health app comes back as the deletion of the old dose and a new dose with a new uuid. When the person shares more medications later, keep the token and read the past doses of the new medications once. A medication the person stops sharing disappears from `getMedications`, and its doses may stop being returned without being reported as deleted. The token is a HealthKit anchor of the device: keep it on the device. The medication id is derived from HealthKit's identifier of the medication, which has no public id, so do not rely on it staying the same across iOS updates.
+
 ### Error handling
 
 Read methods throw a `HealthPlatformException` when Health Connect or HealthKit reports an error. It is both a `PlatformException` (what iOS threw before 14.0.0) and a `HealthException`, so existing `on PlatformException` and `on HealthException` handlers keep working. Put `on HealthPlatformException` before `on PlatformException`, as the earlier clause catches it otherwise. `errorCode` says what went wrong and `isRetryable` whether the same call may succeed later. The plugin never retries on its own.
@@ -868,7 +898,7 @@ To stay within the quotas, read large ranges in the foreground (the background q
 
 ## Data types
 
-The plugin supports the following [`HealthDataType`](https://pub.dev/documentation/health/latest/health/HealthDataType.html). A type marked iOS 16+, 17+ or 18+ needs that iOS version: on an earlier one, reading it fails with `HealthErrorCode.notSupported`. READ Only types cannot be written.
+The plugin supports the following [`HealthDataType`](https://pub.dev/documentation/health/latest/health/HealthDataType.html). A type marked iOS 16+, 17+, 18+ or 26+ needs that iOS version: on an earlier one, reading it fails with `HealthErrorCode.notSupported`. iOS 26+ types also need the plugin built with Xcode 26 or later. READ Only types cannot be written.
 
 | **Data Type**                         | **Unit**                                | **Apple Health** | **Google Health Connect** | **Comments**                                                                                                                       |
 | ------------------------------------- | --------------------------------------- | ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -957,6 +987,7 @@ The plugin supports the following [`HealthDataType`](https://pub.dev/documentati
 | NUTRITION                             | NO_UNIT                                 | yes              | yes                       |                                                                                                                                    |
 | DIETARY_*                             | GRAM                                    | yes              |                           | One type per nutrient, such as `DIETARY_PROTEIN_CONSUMED`; `DIETARY_ENERGY_CONSUMED` is in KILOCALORIE. On Android, use `NUTRITION` |
 | INSULIN_DELIVERY                      | INTERNATIONAL_UNIT                      | yes              |                           | Write with `writeInsulinDelivery`, not `writeHealthData`                                                                           |
+| MEDICATION_DOSE_EVENT                 | NO_UNIT                                 | yes              |                           | READ Only - iOS 26+; see [Medications](#medications-ios-26)                                                                        |
 | MENSTRUATION_FLOW                     | NO_UNIT                                 | yes              | yes                       | on iOS, write with `writeMenstruationFlow`, not `writeHealthData`                                                                  |
 | SEXUAL_ACTIVITY                       | NO_UNIT                                 | yes              | yes                       | Write with `writeSexualActivity`, not `writeHealthData`; on Android declare `READ_SEXUAL_ACTIVITY` and `WRITE_SEXUAL_ACTIVITY`     |
 | WATER_TEMPERATURE                     | DEGREE_CELSIUS                          | yes              |                           | iOS 16+; related to/requires Apple Watch Ultra's Underwater Diving Workout                                                         |

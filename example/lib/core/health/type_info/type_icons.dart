@@ -115,6 +115,7 @@ IconData typeIcon(HealthDataType type) => switch (type) {
   HealthDataType.BIRTH_DATE => Icons.cake_outlined,
   HealthDataType.BLOOD_TYPE => Icons.bloodtype,
   HealthDataType.INSULIN_DELIVERY => Icons.vaccines,
+  HealthDataType.MEDICATION_DOSE_EVENT => Icons.medication,
   HealthDataType.BLOOD_ALCOHOL_CONTENT || HealthDataType.NUMBER_OF_ALCOHOLIC_BEVERAGES => Icons.wine_bar,
   HealthDataType.ELECTRODERMAL_ACTIVITY => Icons.electric_bolt,
   _ => typeCategory(type).icon,

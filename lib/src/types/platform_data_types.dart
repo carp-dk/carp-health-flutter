@@ -148,6 +148,7 @@ const List<HealthDataType> dataTypeKeysIOS = [
   HealthDataType.UNDERWATER_DEPTH,
   HealthDataType.UV_INDEX,
   HealthDataType.SLEEP_WRIST_TEMPERATURE,
+  HealthDataType.MEDICATION_DOSE_EVENT,
 ];
 
 /// The iOS data types HealthKit lets apps read but not write: it raises an
@@ -169,6 +170,7 @@ const Set<HealthDataType> _readOnlyTypesIOS = {
   HealthDataType.WALKING_ASYMMETRY_PERCENTAGE,
   HealthDataType.APPLE_WALKING_STEADINESS,
   HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES,
+  HealthDataType.MEDICATION_DOSE_EVENT,
 };
 
 /// List of data types available on Android
