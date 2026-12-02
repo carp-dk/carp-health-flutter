@@ -174,6 +174,7 @@ TypeCategory typeCategory(HealthDataType type) => switch (type) {
   HealthDataType.GENDER || HealthDataType.BIRTH_DATE || HealthDataType.BLOOD_TYPE => TypeCategory.characteristics,
 
   HealthDataType.INSULIN_DELIVERY ||
+  HealthDataType.MEDICATION_DOSE_EVENT ||
   HealthDataType.BLOOD_ALCOHOL_CONTENT ||
   HealthDataType.NUMBER_OF_ALCOHOLIC_BEVERAGES ||
   HealthDataType.ELECTRODERMAL_ACTIVITY => TypeCategory.other,

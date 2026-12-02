@@ -38,6 +38,11 @@ extension HealthDataReader {
         } else if let nutritionSamples = samples as? [HKCorrelation] {
             return nutritionDictionaries(nutritionSamples)
         }
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), let doseEvents = samples as? [HKMedicationDoseEvent] {
+            return HealthMedications.doseEventDictionaries(doseEvents)
+        }
+        #endif
         return []
     }
 

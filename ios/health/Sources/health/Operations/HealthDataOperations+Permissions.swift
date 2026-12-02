@@ -27,6 +27,12 @@ extension HealthDataOperations {
         }
 
         for (index, type) in types.enumerated() {
+            // Apps can never write dose events, and HealthKit does not disclose read access.
+            // Where the type does not exist (before iOS 26, or built with an older Xcode) there is no access.
+            if type == HealthConstants.MEDICATION_DOSE_EVENT {
+                result(dataTypesDict[type] != nil && permissions[index] == 0 ? nil : false)
+                return
+            }
             guard let sampleType = dataTypesDict[type] else {
                 print("Warning: Health data type '\(type)' not found in dataTypesDict")
                 result(false)
@@ -150,6 +156,10 @@ extension HealthDataOperations {
                         typesToWrite.insert(nutritionData)
                     }
                 }
+            } else if key == HealthConstants.MEDICATION_DOSE_EVENT {
+                // HealthKit raises an exception (crashing the app) for read or write access to dose
+                // events: apps read them per medication, after requestMedicationsAuthorization.
+                print("Warning: \(key) is left out: request access with requestMedicationsAuthorization")
             } else {
                 let access = permissions[index]
 

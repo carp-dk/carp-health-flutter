@@ -103,8 +103,14 @@ mixin HealthPermissions on _HealthSupport {
   /// [HealthDataType.APPLE_STAND_TIME], [HealthDataType.EXERCISE_TIME],
   /// [HealthDataType.SLEEP_WRIST_TEMPERATURE],
   /// [HealthDataType.WALKING_ASYMMETRY_PERCENTAGE],
-  /// [HealthDataType.APPLE_WALKING_STEADINESS] and
-  /// [HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES].
+  /// [HealthDataType.APPLE_WALKING_STEADINESS],
+  /// [HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES] and
+  /// [HealthDataType.MEDICATION_DOSE_EVENT].
+  ///
+  /// [HealthDataType.MEDICATION_DOSE_EVENT] is left out of the request, as
+  /// HealthKit grants access to it per medication: request it with
+  /// [Health.requestMedicationsAuthorization]. A request for it alone returns
+  /// false.
   Future<bool> requestAuthorization(List<HealthDataType> types, {List<HealthDataAccess>? permissions}) async {
     await _checkIfHealthConnectAvailableOnAndroid();
     if (permissions != null && permissions.length != types.length) {

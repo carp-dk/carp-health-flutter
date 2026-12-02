@@ -1,4 +1,4 @@
-/// The groups the example sorts the plugin's 155 `HealthDataType`s into, for pickers, permission
+/// The groups the example sorts the plugin's 156 `HealthDataType`s into, for pickers, permission
 /// scopes and the type catalog. `HealthDataTypeInfo.category` assigns each type to one.
 library;
 

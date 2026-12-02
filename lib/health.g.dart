@@ -209,6 +209,7 @@ const _$HealthDataTypeEnumMap = {
   HealthDataType.IRREGULAR_HEART_RATE_EVENT: 'IRREGULAR_HEART_RATE_EVENT',
   HealthDataType.ELECTRODERMAL_ACTIVITY: 'ELECTRODERMAL_ACTIVITY',
   HealthDataType.ELECTROCARDIOGRAM: 'ELECTROCARDIOGRAM',
+  HealthDataType.MEDICATION_DOSE_EVENT: 'MEDICATION_DOSE_EVENT',
   HealthDataType.TOTAL_CALORIES_BURNED: 'TOTAL_CALORIES_BURNED',
   HealthDataType.ACTIVITY_INTENSITY: 'ACTIVITY_INTENSITY',
   HealthDataType.SKIN_TEMPERATURE: 'SKIN_TEMPERATURE',
@@ -286,6 +287,75 @@ const _$RecordingMethodEnumMap = {
   RecordingMethod.active: 'active',
   RecordingMethod.automatic: 'automatic',
   RecordingMethod.manual: 'manual',
+};
+
+HealthClinicalCoding _$HealthClinicalCodingFromJson(
+  Map<String, dynamic> json,
+) => HealthClinicalCoding(
+  system: json['system'] as String,
+  version: json['version'] as String?,
+  code: json['code'] as String,
+);
+
+Map<String, dynamic> _$HealthClinicalCodingToJson(
+  HealthClinicalCoding instance,
+) => <String, dynamic>{
+  'system': instance.system,
+  'version': ?instance.version,
+  'code': instance.code,
+};
+
+HealthMedication _$HealthMedicationFromJson(Map<String, dynamic> json) =>
+    HealthMedication(
+      id: json['id'] as String,
+      displayText: json['displayText'] as String,
+      nickname: json['nickname'] as String?,
+      generalForm: $enumDecode(
+        _$MedicationGeneralFormEnumMap,
+        json['generalForm'],
+        unknownValue: MedicationGeneralForm.UNKNOWN,
+      ),
+      isArchived: json['isArchived'] as bool,
+      hasSchedule: json['hasSchedule'] as bool,
+      codings:
+          (json['codings'] as List<dynamic>?)
+              ?.map(
+                (e) => HealthClinicalCoding.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$HealthMedicationToJson(HealthMedication instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'displayText': instance.displayText,
+      'nickname': ?instance.nickname,
+      'generalForm': _$MedicationGeneralFormEnumMap[instance.generalForm]!,
+      'isArchived': instance.isArchived,
+      'hasSchedule': instance.hasSchedule,
+      'codings': instance.codings.map((e) => e.toJson()).toList(),
+    };
+
+const _$MedicationGeneralFormEnumMap = {
+  MedicationGeneralForm.CAPSULE: 'CAPSULE',
+  MedicationGeneralForm.CREAM: 'CREAM',
+  MedicationGeneralForm.DEVICE: 'DEVICE',
+  MedicationGeneralForm.DROPS: 'DROPS',
+  MedicationGeneralForm.FOAM: 'FOAM',
+  MedicationGeneralForm.GEL: 'GEL',
+  MedicationGeneralForm.INHALER: 'INHALER',
+  MedicationGeneralForm.INJECTION: 'INJECTION',
+  MedicationGeneralForm.LIQUID: 'LIQUID',
+  MedicationGeneralForm.LOTION: 'LOTION',
+  MedicationGeneralForm.OINTMENT: 'OINTMENT',
+  MedicationGeneralForm.PATCH: 'PATCH',
+  MedicationGeneralForm.POWDER: 'POWDER',
+  MedicationGeneralForm.SPRAY: 'SPRAY',
+  MedicationGeneralForm.SUPPOSITORY: 'SUPPOSITORY',
+  MedicationGeneralForm.TABLET: 'TABLET',
+  MedicationGeneralForm.TOPICAL: 'TOPICAL',
+  MedicationGeneralForm.UNKNOWN: 'UNKNOWN',
 };
 
 ActivityIntensityHealthValue _$ActivityIntensityHealthValueFromJson(
@@ -417,6 +487,57 @@ const _$InsulinDeliveryReasonEnumMap = {
   InsulinDeliveryReason.NOT_SET: 'NOT_SET',
   InsulinDeliveryReason.BASAL: 'BASAL',
   InsulinDeliveryReason.BOLUS: 'BOLUS',
+};
+
+MedicationDoseEventHealthValue _$MedicationDoseEventHealthValueFromJson(
+  Map<String, dynamic> json,
+) => MedicationDoseEventHealthValue(
+  medicationId: json['medicationId'] as String,
+  logStatus: $enumDecode(
+    _$MedicationDoseLogStatusEnumMap,
+    json['logStatus'],
+    unknownValue: MedicationDoseLogStatus.UNKNOWN,
+  ),
+  scheduleType: $enumDecode(
+    _$MedicationDoseScheduleTypeEnumMap,
+    json['scheduleType'],
+    unknownValue: MedicationDoseScheduleType.UNKNOWN,
+  ),
+  doseQuantity: (json['doseQuantity'] as num?)?.toDouble(),
+  scheduledDoseQuantity: (json['scheduledDoseQuantity'] as num?)?.toDouble(),
+  scheduledDate: json['scheduledDate'] == null
+      ? null
+      : DateTime.parse(json['scheduledDate'] as String),
+  doseUnit: json['doseUnit'] as String,
+)..$type = json['__type'] as String?;
+
+Map<String, dynamic> _$MedicationDoseEventHealthValueToJson(
+  MedicationDoseEventHealthValue instance,
+) => <String, dynamic>{
+  '__type': ?instance.$type,
+  'medicationId': instance.medicationId,
+  'logStatus': _$MedicationDoseLogStatusEnumMap[instance.logStatus]!,
+  'scheduleType': _$MedicationDoseScheduleTypeEnumMap[instance.scheduleType]!,
+  'doseQuantity': ?instance.doseQuantity,
+  'scheduledDoseQuantity': ?instance.scheduledDoseQuantity,
+  'scheduledDate': ?instance.scheduledDate?.toIso8601String(),
+  'doseUnit': instance.doseUnit,
+};
+
+const _$MedicationDoseLogStatusEnumMap = {
+  MedicationDoseLogStatus.NOT_INTERACTED: 'NOT_INTERACTED',
+  MedicationDoseLogStatus.NOTIFICATION_NOT_SENT: 'NOTIFICATION_NOT_SENT',
+  MedicationDoseLogStatus.SNOOZED: 'SNOOZED',
+  MedicationDoseLogStatus.TAKEN: 'TAKEN',
+  MedicationDoseLogStatus.SKIPPED: 'SKIPPED',
+  MedicationDoseLogStatus.NOT_LOGGED: 'NOT_LOGGED',
+  MedicationDoseLogStatus.UNKNOWN: 'UNKNOWN',
+};
+
+const _$MedicationDoseScheduleTypeEnumMap = {
+  MedicationDoseScheduleType.AS_NEEDED: 'AS_NEEDED',
+  MedicationDoseScheduleType.SCHEDULE: 'SCHEDULE',
+  MedicationDoseScheduleType.UNKNOWN: 'UNKNOWN',
 };
 
 MenstruationFlowHealthValue _$MenstruationFlowHealthValueFromJson(

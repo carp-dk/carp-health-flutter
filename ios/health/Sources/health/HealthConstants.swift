@@ -199,6 +199,7 @@ enum HealthConstants {
     static let HEADACHE_MODERATE = "HEADACHE_MODERATE"
     static let HEADACHE_SEVERE = "HEADACHE_SEVERE"
     static let ELECTROCARDIOGRAM = "ELECTROCARDIOGRAM"
+    static let MEDICATION_DOSE_EVENT = "MEDICATION_DOSE_EVENT"
     static let NUTRITION = "NUTRITION"
     static let BIRTH_DATE = "BIRTH_DATE"
     static let GENDER = "GENDER"

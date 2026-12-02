@@ -66,6 +66,7 @@ String typeLabel(HealthDataType type) => switch (type) {
   HealthDataType.HEART_RATE_VARIABILITY_RMSSD => 'Heart rate variability (RMSSD)',
   HealthDataType.HEIGHT => 'Height',
   HealthDataType.INSULIN_DELIVERY => 'Insulin delivery',
+  HealthDataType.MEDICATION_DOSE_EVENT => 'Medication doses',
   HealthDataType.RESTING_HEART_RATE => 'Resting heart rate',
   HealthDataType.RESPIRATORY_RATE => 'Respiratory rate',
   HealthDataType.PERIPHERAL_PERFUSION_INDEX => 'Perfusion index',

@@ -30,8 +30,9 @@ void main() {
     });
   });
 
-  test('iOS versions are 16, 17 or 18', () {
-    expect(TypeRules.iosMinimumVersion.values.toSet(), {16, 17, 18});
+  test('iOS versions are 16, 17, 18 or 26', () {
+    expect(TypeRules.iosMinimumVersion.values.toSet(), {16, 17, 18, 26});
+    expect(TypeRules.iosMinimumVersion[HealthDataType.MEDICATION_DOSE_EVENT], 26);
     expect(TypeRules.iosMinimumVersion[HealthDataType.ROWING_SPEED], 18);
     expect(TypeRules.iosMinimumVersion[HealthDataType.POWER], 17);
     expect(TypeRules.iosMinimumVersion[HealthDataType.UV_INDEX], 16);

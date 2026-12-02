@@ -48,6 +48,7 @@ class Health
         HealthDataReads,
         HealthAggregateReads,
         HealthChangeTracking,
+        HealthMedications,
         HealthConnectStatus,
         HealthConnectFeatures,
         HealthPermissions,

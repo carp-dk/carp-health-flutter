@@ -23,6 +23,12 @@ void _registerFromJsonFunctions() {
     InsulinDeliveryHealthValue(units: 0.0, reason: InsulinDeliveryReason.NOT_SET),
     ActivityIntensityHealthValue(intensityLevel: ActivityIntensityLevel.unknown, minutes: 0),
     SkinTemperatureHealthValue(temperatureDelta: 0, measurementLocation: SkinTemperatureMeasurementLocation.unknown),
+    MedicationDoseEventHealthValue(
+      medicationId: '',
+      logStatus: MedicationDoseLogStatus.UNKNOWN,
+      scheduleType: MedicationDoseScheduleType.UNKNOWN,
+      doseUnit: '',
+    ),
   ]);
 
   _fromJsonFunctionsRegistered = true;

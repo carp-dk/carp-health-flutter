@@ -80,7 +80,8 @@ void main() {
       final ios16 = _iosCatalog(16);
       expect(ios16.available, contains(HealthDataType.RUNNING_POWER));
       expect(ios16.available, isNot(contains(HealthDataType.POWER)));
-      expect(_iosCatalog(18).available.toSet(), dataTypeKeysIOS.toSet());
+      expect(_iosCatalog(18).available, isNot(contains(HealthDataType.MEDICATION_DOSE_EVENT)));
+      expect(_iosCatalog(26).available.toSet(), dataTypeKeysIOS.toSet());
     });
 
     test('read-only types are neither writable nor deletable', () {

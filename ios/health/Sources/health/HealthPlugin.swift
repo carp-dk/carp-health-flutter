@@ -44,6 +44,8 @@ public class HealthPlugin: NSObject, FlutterPlugin {
         nutritionList: nutritionList
     )
 
+    private lazy var healthMedications: HealthMedications = .init(healthStore: healthStore)
+
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(
             name: "flutter_health", binaryMessenger: registrar.messenger()
@@ -87,6 +89,21 @@ public class HealthPlugin: NSObject, FlutterPlugin {
 
         case "getTotalStepsInInterval":
             healthDataReader.getTotalStepsInInterval(call: call, result: result)
+
+        case "isMedicationsAvailable":
+            healthMedications.isMedicationsAvailable(result: result)
+
+        case "requestMedicationsAuthorization":
+            healthMedications.requestMedicationsAuthorization(result: result)
+
+        case "getMedications":
+            healthMedications.getMedications(call: call, result: result)
+
+        case "getMedicationDosesChangesToken":
+            healthMedications.getMedicationDosesChangesToken(result: result)
+
+        case "getMedicationDosesChanges":
+            healthMedications.getMedicationDosesChanges(call: call, result: result)
 
         case "writeData":
             do {
